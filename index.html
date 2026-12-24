@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ✏️ EDITAR AQUÍ: Nombre que aparece en la pestaña del navegador -->
+    <title>Para la Genin Giu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Kalam:wght@400;700&family=Noto+Serif+JP:wght@600;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink: #2a1c14;
+            --parchment: #f0dfc0;
+            --parchment-dark: #d9be91;
+            --crimson: #8e241b;
+            --konoha-orange: #e66a1c;
+            --indigo-bg: #162133;
+            --indigo-deep: #0e1624;
+            --sakura: #ffb7c5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px 10px 40px;
+            background:
+                radial-gradient(circle at 20% 20%, rgba(255, 183, 197, 0.08), transparent 35%),
+                radial-gradient(circle at 80% 70%, rgba(230, 106, 28, 0.08), transparent 40%),
+                linear-gradient(180deg, #1b283f 0%, var(--indigo-bg) 45%, var(--indigo-deep) 100%);
+            color: var(--ink);
+            font-family: 'Kalam', cursive;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Textura sutil de papel viejo / anime clásico */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: repeating-linear-gradient(
+                0deg,
+                rgba(255, 255, 255, 0.015) 0px,
+                rgba(255, 255, 255, 0.015) 1px,
+                transparent 1px,
+                transparent 3px
+            );
+            z-index: 0;
+        }
+
+        /* ================= KUNAIS DECORATIVOS ================= */
+        /* Fondo de kunais sutiles repetidos */
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.14;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg transform='rotate(-35 60 60)' fill='%23f0dfc0'%3E%3Cpolygon points='60,12 69,48 60,55 51,48'/%3E%3Crect x='57.5' y='55' width='5' height='26'/%3E%3Ccircle cx='60' cy='87' r='6.5' fill='none' stroke='%23f0dfc0' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E");
+            background-size: 130px 130px;
+        }
+
+        /* Kunais grandes clavados en las esquinas de los pergaminos */
+        .kunai-deco {
+            position: absolute;
+            width: 58px;
+            height: 58px;
+            pointer-events: none;
+            z-index: 5;
+            filter: drop-shadow(2px 4px 5px rgba(0, 0, 0, 0.65));
+        }
+        .kunai-tl { top: -22px; left: -22px; transform: rotate(-40deg); }
+        .kunai-tr { top: -22px; right: -22px; transform: rotate(40deg); }
+        .kunai-bl { bottom: -22px; left: -22px; transform: rotate(-135deg); }
+        .kunai-br { bottom: -22px; right: -22px; transform: rotate(135deg); }
+
+        .page-wrapper {
+            max-width: 960px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+            border: 3px solid #3c2a1e;
+            border-radius: 14px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 0 25px rgba(0, 0, 0, 0.45);
+            overflow: hidden;
+            background: rgba(14, 22, 36, 0.78);
+        }
+
+        /* ================= PANTALLA DE INICIO ================= */
+        #inicio {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 30px 20px;
+            background: radial-gradient(circle, rgba(240, 223, 192, 0.14), rgba(14, 22, 36, 0.96));
+            color: var(--parchment);
+        }
+
+        #inicio h1 {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(26px, 5vw, 42px);
+            color: var(--sakura);
+            margin-bottom: 10px;
+            text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
+        }
+
+        .btn-jutsu {
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--konoha-orange), #b83b0e);
+            color: #fff;
+            border: 3px solid var(--ink);
+            padding: 14px 36px;
+            font-size: 19px;
+            font-weight: bold;
+            font-family: 'Cinzel', serif;
+            border-radius: 40px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #4d1908, 0 0 24px rgba(230, 106, 28, 0.65);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-jutsu:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 0 #4d1908, 0 0 32px rgba(230, 106, 28, 0.9);
+        }
+
+        /* ================= CONTENIDO PRINCIPAL ================= */
+        #contenido {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 28px;
+            padding-bottom: 30px;
+        }
+
+        /* 1. ENCABEZADO */
+        .hero-header {
+            width: 100%;
+            background:
+                radial-gradient(circle at center, rgba(255, 248, 230, 0.92), rgba(217, 190, 145, 0.94)),
+                repeating-linear-gradient(45deg, rgba(42, 28, 20, 0.04) 0 4px, transparent 4px 12px);
+            border-bottom: 5px solid var(--ink);
+            padding: 20px 16px 14px;
+            display: grid;
+            grid-template-columns: 1fr 1.6fr 1fr;
+            align-items: end;
+            gap: 10px;
+        }
+
+        .chars-group {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .char-slot {
+            width: 82px;
+            height: 112px;
+            background: rgba(42, 28, 20, 0.12);
+            border: 2px dashed rgba(42, 28, 20, 0.4);
+            border-radius: 8px 8px 0 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            overflow: hidden;
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--ink);
+        }
+
+        .char-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: top;
+        }
+
+        .header-center {
+            text-align: center;
+            align-self: center;
+        }
+
+        .main-title {
+            font-family: 'Cinzel', serif;
+            font-size: clamp(22px, 3.6vw, 34px);
+            font-weight: 900;
+            color: var(--ink);
+            margin: 0;
+            line-height: 1.15;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.7);
+        }
+
+        .subtitle-banner {
+            display: inline-block;
+            margin-top: 8px;
+            background: var(--parchment);
+            border: 2px solid var(--ink);
+            padding: 4px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 3px 3px 0 rgba(42, 28, 20, 0.35);
+        }
+
+        .section-heading {
+            font-family: 'Cinzel', serif;
+            color: var(--parchment);
+            font-size: clamp(19px, 2.8vw, 24px);
+            letter-spacing: 1px;
+            margin: 6px 0 4px;
+            text-align: center;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+        }
+
+        /* 2. EL PERGAMINO */
+        .scroll-wrapper {
+            position: relative;
+            width: 92%;
+            max-width: 720px;
+            display: flex;
+            align-items: stretch;
+            filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
+            animation: unroll 0.9s ease-out forwards;
+        }
+
+        @keyframes unroll {
+            from { transform: scaleY(0.1); opacity: 0; }
+            to { transform: scaleY(1); opacity: 1; }
+        }
+
+        .scroll-rod {
+            width: 28px;
+            background: linear-gradient(90deg, #4b2d1b, #a86c3b, #613920);
+            border: 3px solid var(--ink);
+            border-radius: 8px;
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .scroll-rod::before,
+        .scroll-rod::after {
+            content: "";
+            position: absolute;
+            left: -4px;
+            right: -4px;
+            height: 16px;
+            background: #b58c55;
+            border: 3px solid var(--ink);
+            border-radius: 4px;
+        }
+        .scroll-rod::before { top: -10px; }
+        .scroll-rod::after { bottom: -10px; }
+
+        .scroll-paper {
+            flex: 1;
+            background:
+                radial-gradient(circle at top left, rgba(142, 36, 27, 0.08), transparent 35%),
+                linear-gradient(135deg, #f7ebd2, var(--parchment) 55%, var(--parchment-dark));
+            border-top: 3px solid var(--ink);
+            border-bottom: 3px solid var(--ink);
+            padding: 22px 24px;
+            display: flex;
+            gap: 18px;
+            position: relative;
+        }
+
+        .kanji-col {
+            font-family: 'Noto Serif JP', serif;
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--ink);
+            border-right: 2px solid rgba(42, 28, 20, 0.35);
+            padding-right: 12px;
+            letter-spacing: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .scroll-text h2 {
+            margin: 0 0 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 22px;
+            color: var(--crimson);
+        }
+
+        .scroll-text p {
+            margin: 8px 0;
+            font-size: 16.5px;
+            line-height: 1.45;
+        }
+
+        .signature {
+            text-align: right;
+            font-weight: bold;
+            margin-top: 12px;
+        }
+
+        .wax-seal {
+            position: absolute;
+            bottom: -14px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #c9382b, var(--crimson));
+            border: 3px solid var(--ink);
+            color: #f7ebd2;
+            font-size: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 3. FICHAS DE MISIÓN */
+        .gallery-section {
+            width: 94%;
+            text-align: center;
+        }
+
+        .gallery-hint {
+            margin: 0 0 14px;
+            color: var(--sakura);
+            font-size: 14px;
+        }
+
+        .galeria {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            height: 255px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.65s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            border: 3px solid var(--ink);
+            padding: 10px 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.55);
+        }
+
+        .card-front {
+            background: linear-gradient(160deg, #f5e6c8, #e0c496);
+            justify-content: space-between;
+        }
+
+        .card-front img {
+            width: 100%;
+            height: 170px;
+            object-fit: cover;
+            border: 2px solid var(--ink);
+            border-radius: 4px;
+            background: #2c1e16;
+        }
+
+        .card-stamp {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: rgba(142, 36, 27, 0.9);
+            color: #f7ebd2;
+            font-size: 9px;
+            font-weight: bold;
+            padding: 2px 6px;
+            border: 1.5px solid #f7ebd2;
+            border-radius: 3px;
+            transform: rotate(8deg);
+        }
+
+        .card-back {
+            background: linear-gradient(145deg, #8e241b, #5e150f);
+            color: #f7ebd2;
+            transform: rotateY(180deg);
+            justify-content: center;
+            text-align: center;
+            padding: 16px;
+        }
+
+        .card-back h3 {
+            margin: 0 0 8px;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            color: var(--sakura);
+        }
+
+        /* 4. EXAMEN CHUNIN */
+        .quiz-container {
+            position: relative;
+            width: 92%;
+            max-width: 720px;
+            background: linear-gradient(135deg, #f4e4c2, #dcc08f);
+            border: 4px solid var(--ink);
+            border-radius: 10px;
+            padding: 20px 22px;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.6);
+        }
+
+        .chakra-bar-bg {
+            width: 100%;
+            height: 16px;
+            background: #3d2c20;
+            border: 2px solid var(--ink);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0 16px;
+        }
+
+        .chakra-bar-fill {
+            height: 100%;
+            width: 33%;
+            background: linear-gradient(90deg, #b58938, var(--konoha-orange));
+            transition: width 0.4s ease;
+        }
+
+        .quiz-question {
+            font-size: 19px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .quiz-btn {
+            width: 100%;
+            text-align: left;
+            padding: 11px 14px;
+            margin: 7px 0;
+            background: rgba(255, 250, 235, 0.78);
+            border: 2px solid var(--ink);
+            border-radius: 6px;
+            font-family: 'Kalam', cursive;
+            font-size: 16px;
+            color: var(--ink);
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .quiz-btn:hover {
+            background: linear-gradient(90deg, var(--konoha-orange), #f2994a);
+            color: #fff;
+            transform: translateX(4px);
+        }
+
+        /* 5. BARRA INFERIOR */
+        .bottom-bar {
+            width: 92%;
+            max-width: 720px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .music-pill, .summon-btn {
+            background: linear-gradient(135deg, #f3e2be, #d7b884);
+            border: 2.5px solid var(--ink);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: 'Kalam', cursive;
+            font-size: 14.5px;
+            font-weight: bold;
+            color: var(--ink);
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+        }
+
+        .summon-btn {
+            background: linear-gradient(135deg, var(--konoha-orange), #c44a14);
+            color: #fff;
+        }
+
+        /* 6. MODAL DEL JUTSU DE INVOCACIÓN */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 14, 24, 0.88);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.92); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .summon-frame {
+            position: relative;
+            max-width: 640px;
+            width: 100%;
+            background: linear-gradient(135deg, #f7ebd2, #d9be91);
+            border: 6px solid var(--ink);
+            outline: 4px solid var(--crimson);
+            border-radius: 14px;
+            padding: 24px 20px 20px;
+            text-align: center;
+            box-shadow: 0 0 45px rgba(230, 106, 28, 0.55);
+        }
+
+        .summon-frame h2 {
+            font-family: 'Cinzel', serif;
+            color: var(--crimson);
+            margin: 0 0 12px;
+            font-size: 22px;
+        }
+
+        .summon-photo-box {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+            max-width: 480px;
+            border: 4px solid var(--ink);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #1b283f;
+        }
+
+        .summon-photo-box img.main-photo {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Personajes en las 4 esquinas del marco */
+        .corner-char {
+            position: absolute;
+            width: 78px;
+            height: 78px;
+            object-fit: cover;
+            object-position: top;
+            border: 3px solid var(--ink);
+            border-radius: 50%;
+            background: var(--parchment);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+        }
+
+        .cc-tl { top: -22px; left: -22px; }
+        .cc-tr { top: -22px; right: -22px; }
+        .cc-bl { bottom: -22px; left: -22px; }
+        .cc-br { bottom: -22px; right: -22px; }
+
+        .close-modal {
+            margin-top: 16px;
+            background: var(--crimson);
+            color: #fff;
+            border: 2px solid var(--ink);
+            padding: 8px 22px;
+            border-radius: 25px;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Pétalos */
+        .petal {
+            position: fixed;
+            top: -10vh;
+            background: linear-gradient(135deg, #ffd1dc, #ff9cb2);
+            border-radius: 150% 0 150% 0;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 99;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); }
+            100% { transform: translateY(115vh) translateX(45px) rotate(360deg); }
+        }
+
+        @media (max-width: 720px) {
+            .hero-header { grid-template-columns: 1fr; text-align: center; }
+            .scroll-paper { flex-direction: column; }
+            .kanji-col {
+                writing-mode: horizontal-tb;
+                border-right: none;
+                border-bottom: 2px solid rgba(42, 28, 20, 0.35);
+                padding: 0 0 8px;
+                justify-content: center;
+            }
+            .corner-char { width: 58px; height: 58px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Música de fondo (dejá el archivo como musica.mp3 en la misma carpeta) -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="musica.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="page-wrapper">
+        <!-- ================= PANTALLA INICIAL ================= -->
+        <div id="inicio">
+            <!-- ✏️ EDITAR AQUÍ: Título y texto de bienvenida -->
+            <h1>Para la genin anti gordas </h1>
+            <p style="font-size: 18px; max-width: 460px;">
+                Tenés un jutsu antis seres redondos listo para aprender...
+            </p>
+            <button class="btn-jutsu" onclick="entrar()">apreta aca opa</button>
+        </div>
+
+        <!-- ================= CONTENIDO PRINCIPAL ================= -->
+        <div id="contenido">
+
+            <!-- 1. ENCABEZADO -->
+            <header class="hero-header">
+                <div class="chars-group">
+                    <div class="char-slot"><img src="itachi.png" alt="Itachi"></div>
+                    <div class="char-slot"><img src="gaara.png" alt="Gaara"></div>
+                </div>
+
+                <div class="header-center">
+                    <!-- ✏️ EDITAR AQUÍ: Nombre principal y subtítulo -->
+                    <h1 class="main-title">JUTSU<br>ANTI GORDAS</h1>
+                    <div class="subtitle-banner">🌀 MISIÓN RANGO S: PARA LA PERSONA MAS OPA Y BELLA Q CONOCI</div>
+                </div>
+
+                <div class="chars-group">
+                    <div class="char-slot"><img src="naruto.png" alt="Naruto Shippuden"></div>
+                    <div class="char-slot"><img src="kakashi.png" alt="Kakashi"></div>
+                </div>
+            </header>
+
+            <!-- 2. EL PERGAMINO SECRETO -->
+            <h2 class="section-heading">EL JUTSU SECRETO</h2>
+            <div class="scroll-wrapper">
+                <!-- Kunais clavados en las esquinas superiores del pergamino -->
+                <svg class="kunai-deco kunai-tl" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="50,5 62,48 50,56 38,48" fill="#525a66" stroke="#1e140e" stroke-width="4"/>
+                    <polygon points="50,5 62,48 50,56" fill="#7d8794"/>
+                    <rect x="46" y="56" width="8" height="24" fill="#d9c6a3" stroke="#1e140e" stroke-width="3"/>
+                    <line x1="46" y1="62" x2="54" y2="65" stroke="#1e140e" stroke-width="2.5"/>
+                    <line x1="46" y1="69" x2="54" y2="72" stroke="#1e140e" stroke-width="2.5"/>
+                    <circle cx="50" cy="88" r="7" fill="none" stroke="#1e140e" stroke-width="4"/>
+                </svg>
+                <svg class="kunai-deco kunai-tr" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="50,5 62,48 50,56 38,48" fill="#525a66" stroke="#1e140e" stroke-width="4"/>
+                    <polygon points="50,5 62,48 50,56" fill="#7d8794"/>
+                    <rect x="46" y="56" width="8" height="24" fill="#d9c6a3" stroke="#1e140e" stroke-width="3"/>
+                    <line x1="46" y1="62" x2="54" y2="65" stroke="#1e140e" stroke-width="2.5"/>
+                    <line x1="46" y1="69" x2="54" y2="72" stroke="#1e140e" stroke-width="2.5"/>
+                    <circle cx="50" cy="88" r="7" fill="none" stroke="#1e140e" stroke-width="4"/>
+                </svg>
+
+                <div class="scroll-rod"></div>
+                <div class="scroll-paper">
+                    <div class="kanji-col">愛の忍道</div>
+                    <div class="scroll-text">
+                        <!-- ✏️ EDITAR AQUÍ: Título, carta y firma -->
+                        <h2>Misión Rango S: VIRGA BELLA </h2>
+                        <p><em>te quiero tanto pedazo de opa que mataria a todo mi clan para q vos seas feliz/em> — frase que Itachi no dijo</p>
+                        <p><em>ojala seas hombre yy seamos como gara y naruto ( re gey ) </em></p>
+                        <p>
+                            Gracias por ser mi mejor equipo, mi compañera de misiones y por hacer mis días más bellos.
+                            Te quiero más que Naruto al ramen.
+                        </p>
+                        <p class="signature">— Tu virgo opa</p>
+                    </div>
+                    <div class="wax-seal">忍</div>
+                </div>
+                <div class="scroll-rod"></div>
+            </div>
+
+            <!-- 3. ARCHIVOS ANBU / FICHAS DE MISIÓN -->
+            <section class="gallery-section">
+                <!-- ✏️ EDITAR AQUÍ: Título de la galería -->
+                <h2 class="section-heading">ARCHIVOS ANBU / FICHAS DE MISIÓN</h2>
+                <p class="gallery-hint">(Tocá cada ficha para girar y leer el mensaje secreto)</p>
+                <div class="galeria">
+                    <!-- Tarjeta 1 -->
+                    <div class="card" onclick="this.classList.toggle('flipped')">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <img src="foto1.jpg" alt="foto1.jpg">
+                                <strong>Misión Rango A</strong>
+                                <span style="font-size: 13px;">traicion</span>
+                            </div>
+                            <div class="card-back">
+                                <h3>falopa</h3>
+                                <p>aca podemos obsevar una persona adicta a fumar mi pelo.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 2 -->
+                    <div class="card" onclick="this.classList.toggle('flipped')">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <img src="foto2.jpg" alt="foto2.jpg">
+                                <strong>Misión Rango S</strong>
+                                <span style="font-size: 13px;">traicion</span>
+                            </div>
+                            <div class="card-back">
+                                <h3>traicion</h3>
+                                <p>momentos antes de la maldades q sufri y lo mucho que me pegaste.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 3 -->
+                    <div class="card" onclick="this.classList.toggle('flipped')">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <div class="card-stamp">APPROVED RANGO S</div>
+                                <img src="foto3.jpg" alt="foto3.jpg">
+                                <strong>Misión Rango S</strong>
+                                <span style="font-size: 13px;">xd</span>
+                            </div>
+                            <div class="card-back">
+                                <h3>xd</h3>
+                                <p>me estoy haciendo adicto a q me tires el pelo</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tarjeta 4 -->
+                    <div class="card" onclick="this.classList.toggle('flipped')">
+                        <div class="card-inner">
+                            <div class="card-front">
+                                <img src="foto4.jpg" alt="foto4.jpg">
+                                <strong>Misión Eterna</strong>
+                                <span style="font-size: 13px;">falopa 2.0</span>
+                            </div>
+                            <div class="card-back">
+                                <h3>falopa 2.0</h3>
+                                <p>de tanto drogarte con mi pelo vas a empezar alucionar con q matas una gorda,tqm opa bella.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. EXAMEN CHUNIN DEL AMOR -->
+            <section class="quiz-container" id="quiz">
+                <!-- Kunais clavados en las esquinas inferiores del Examen Chunin -->
+                <svg class="kunai-deco kunai-bl" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="50,5 62,48 50,56 38,48" fill="#525a66" stroke="#1e140e" stroke-width="4"/>
+                    <polygon points="50,5 62,48 50,56" fill="#7d8794"/>
+                    <rect x="46" y="56" width="8" height="24" fill="#d9c6a3" stroke="#1e140e" stroke-width="3"/>
+                    <line x1="46" y1="62" x2="54" y2="65" stroke="#1e140e" stroke-width="2.5"/>
+                    <line x1="46" y1="69" x2="54" y2="72" stroke="#1e140e" stroke-width="2.5"/>
+                    <circle cx="50" cy="88" r="7" fill="none" stroke="#1e140e" stroke-width="4"/>
+                </svg>
+                <svg class="kunai-deco kunai-br" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="50,5 62,48 50,56 38,48" fill="#525a66" stroke="#1e140e" stroke-width="4"/>
+                    <polygon points="50,5 62,48 50,56" fill="#7d8794"/>
+                    <rect x="46" y="56" width="8" height="24" fill="#d9c6a3" stroke="#1e140e" stroke-width="3"/>
+                    <line x1="46" y1="62" x2="54" y2="65" stroke="#1e140e" stroke-width="2.5"/>
+                    <line x1="46" y1="69" x2="54" y2="72" stroke="#1e140e" stroke-width="2.5"/>
+                    <circle cx="50" cy="88" r="7" fill="none" stroke="#1e140e" stroke-width="4"/>
+                </svg>
+
+                <h2 class="section-heading" style="color: var(--ink); text-shadow: none; margin-top: 0;">
+                    EXAMEN CHUNIN ANTI SERES REDONDOS
+                </h2>
+                <div class="chakra-bar-bg">
+                    <div class="chakra-bar-fill" id="chakraFill"></div>
+                </div>
+                <div class="quiz-question" id="pregunta-texto"></div>
+                <div id="opciones-container"></div>
+                <p id="resultado-quiz" style="font-weight: bold; color: var(--crimson); text-align: center; margin-bottom: 0;"></p>
+            </section>
+
+            <!-- 5. BARRA INFERIOR -->
+            <div class="bottom-bar">
+                <button class="music-pill" id="musicToggle" onclick="toggleMusic()">
+                    🔊 Reproduciendo: Sadness and Sorrow (OST) ♫
+                </button>
+                <button class="summon-btn" onclick="abrirInvocacion()">
+                    🌀 Jutsu de Invocación 
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ================= MODAL: JUTSU DE INVOCACIÓN ================= -->
+    <div class="modal-overlay" id="invocacionModal" onclick="cerrarInvocacionSiFondo(event)">
+        <div class="summon-frame">
+            <!-- ✏️ EDITAR AQUÍ: Título y texto del cuadro final -->
+            <h2>🌀 Jutsu de Invocación: Los mas virgos</h2>
+
+            <div class="summon-photo-box">
+                <!-- ✏️ EDITAR AQUÍ: Cambiá foto_especial.jpg por el nombre de tu foto favorita juntos -->
+                <img src="foto_especial.jpg" alt="Nuestra foto especial" class="main-photo">
+
+                <!-- Personajes de Naruto alrededor del marco -->
+                <img src="itachi.png" alt="Itachi" class="corner-char cc-tl">
+                <img src="gaara.png" alt="Gaara" class="corner-char cc-tr">
+                <img src="naruto.png" alt="Naruto" class="corner-char cc-bl">
+                <img src="kakashi.png" alt="Kakashi" class="corner-char cc-br">
+            </div>
+
+            <p style="margin: 14px 0 4px; font-size: 16.5px;">
+                Mi virga mas bella siempre vas a ser solo vos.
+            </p>
+            <button class="close-modal" onclick="cerrarInvocacion()">Cerrar Pergamino</button>
+        </div>
+    </div>
+
+    <script>
+        const musica = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+
+        // Apenas aprieta "Entrar", arranca la música y abre el regalo
+        function entrar() {
+            musica.currentTime = 0;
+            musica.volume = 0.5;
+            musica.play().then(() => {
+                musicToggle.textContent = "🔊 Reproduciendo música ♫";
+            }).catch(() => {
+                musicToggle.textContent = "🔇 Tocá para activar (agregá musica.mp3)";
+            });
+
+            document.getElementById('inicio').style.display = 'none';
+            document.getElementById('contenido').style.display = 'flex';
+            iniciarPetalos(320);
+            cargarPregunta();
+        }
+
+        function toggleMusic() {
+            if (musica.paused) {
+                musica.play().catch(() => {});
+                musicToggle.textContent = "🔊 Reproduciendo música ♫";
+            } else {
+                musica.pause();
+                musicToggle.textContent = "🔇 Música en pausa (tocá para seguir)";
+            }
+        }
+
+        function abrirInvocacion() {
+            document.getElementById('invocacionModal').classList.add('active');
+            lluviaDePetalos();
+        }
+
+        function cerrarInvocacion() {
+            document.getElementById('invocacionModal').classList.remove('active');
+        }
+
+        function cerrarInvocacionSiFondo(e) {
+            if (e.target.id === 'invocacionModal') {
+                cerrarInvocacion();
+            }
+        }
+
+        function crearPetalo() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 11 + 8 + 'px';
+            petal.style.width = size;
+            petal.style.height = size;
+            petal.style.animationDuration = Math.random() * 4 + 4 + 's';
+            document.body.appendChild(petal);
+            setTimeout(() => petal.remove(), 8000);
+        }
+
+        function iniciarPetalos(intervalo) {
+            setInterval(crearPetalo, intervalo);
+        }
+
+        function lluviaDePetalos() {
+            for (let i = 0; i < 25; i++) {
+                setTimeout(crearPetalo, i * 55);
+            }
+        }
+
+        // ✏️ EDITAR AQUÍ: Preguntas y respuestas del Quiz
+        const preguntas = [
+            {
+                pregunta: "1. ¿Qué es lo que más me gusta hacer para q te enojes?",
+                opciones: [
+                    "babosearte entera",
+                    "cargosearte",
+                    "escupirte"
+                ],
+                correcta: 2
+            },
+            {
+                pregunta: "2. ¿que es lo mas me gusta de Giu?",
+                opciones: [
+                    "sus ojos brillosos",
+                    "sus ganas de asesinar una gorda todo el tiempo",
+                    "sus onditas todas uwu"
+                ],
+                correcta: 2
+            },
+            {
+                pregunta: "3. que pareja gey es la q mas me gusta",
+                opciones: [
+                    "kakashi y  obito",
+                    "kakashi y gai",
+                    "naruto y sasuke"
+                ],
+                correcta: 1
+            }
+        ];
+
+        let preguntaActual = 0;
+
+        function cargarPregunta() {
+            const p = preguntas[preguntaActual];
+            document.getElementById('pregunta-texto').textContent = p.pregunta;
+            document.getElementById('chakraFill').style.width = ((preguntaActual + 1) / preguntas.length) * 100 + '%';
+            const container = document.getElementById('opciones-container');
+            container.innerHTML = '';
+            document.getElementById('resultado-quiz').textContent = '';
+
+            p.opciones.forEach((opcion, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'quiz-btn';
+                btn.textContent = opcion;
+                btn.onclick = () => verificarRespuesta(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function verificarRespuesta(idx) {
+            const p = preguntas[preguntaActual];
+            const res = document.getElementById('resultado-quiz');
+            if (idx === p.correcta) {
+                preguntaActual++;
+                if (preguntaActual < preguntas.length) {
+                    res.textContent = "¡Correcto! Tu chakra espanta a las gordas";
+                    setTimeout(cargarPregunta, 900);
+                } else {
+                    lluviaDePetalos();
+                    // ✏️ EDITAR AQUÍ: Mensaje final al ganar el Quiz
+                    document.getElementById('quiz').innerHTML = `
+                        <h2 class="section-heading" style="color: #8e241b; text-shadow: none;">
+                            🏆 ¡Aprobaste el Examen Chunin! 🏆
+                        </h2>
+                        <p style="text-align:center; font-size:19px;">
+                            Ganaste el título de <strong>virga con todas las letras</strong>.<br>
+                            Vale por un abrazo de virgos y poder cargosearme sin q te diga nd (UNA VEZ)
+                        </p>
+                    `;
+                }
+            } else {
+                res.textContent = "¡Casi! Usá el Sharingan y probá otra vez ";
+            }
+        }
+    </script>
+</body>
+</html>
